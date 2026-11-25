@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
+<link rel="stylesheet" href="css/gallery.css">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ASR Plaza</title>
@@ -66,7 +67,75 @@
     <div class="tabs" id="tabs" role="tablist"></div>
     <ul class="dishes" id="dishes"></ul>
   </section>
+<section class="sec gallery" id="gallery">
+    <div class="gal-header">
+      <h2 class="gal-title">Restoran muhiti va galereya</h2>
+      <p class="lead gal-lead">Fasad, asosiy zal, VIP burchaklar, ziyofat stollari va kechki atmosfera bir joyda.</p>
+    </div>
 
+    <div class="gal-tabs" role="tablist" aria-label="Galereya bo‘limlari">
+      <button type="button" class="gal-tab active" data-gal-filter="all">Barchasi (10)</button>
+      <button type="button" class="gal-tab" data-gal-filter="hall">Zal va fasad</button>
+      <button type="button" class="gal-tab" data-gal-filter="vip">VIP va ziyofat</button>
+      <button type="button" class="gal-tab" data-gal-filter="mood">Atmosfera va sahna</button>
+    </div>
+
+    <div class="gal-grid" id="galGrid">
+      <figure class="gal-item gal-tall" data-cat="hall">
+        <img src="images/gallery/01-fasad.jpg" alt="Asr Plaza restoranining kechki fasadi" loading="lazy">
+        <figcaption><b>01. Fasad va kirish</b><span>Shom yoritishidagi monumental kirish</span></figcaption>
+      </figure>
+
+      <figure class="gal-item gal-tall" data-cat="hall">
+        <img src="images/gallery/02-kirish-logo.jpg" alt="Kirish devori va ko‘zguli zinapoya" loading="lazy">
+        <figcaption><b>02. Kirish va brend devor</b><span>Zinapoya va tilla yoritish</span></figcaption>
+      </figure>
+
+      <figure class="gal-item gal-tall" data-cat="vip">
+        <img src="images/gallery/03-kutish-zoni.jpg" alt="Zumrad baxmal divanli kutish burchagi" loading="lazy">
+        <figcaption><b>03. Kutish burchagi</b><span>Yumshoq divan va shinam muhit</span></figcaption>
+      </figure>
+
+      <figure class="gal-item gal-wide" data-cat="hall">
+        <img src="images/gallery/04-zal-umumiy.jpg" alt="Asosiy zalning umumiy ko‘rinishi" loading="lazy">
+        <figcaption><b>04. Asosiy zal</b><span>Kenglik, yashil baxmal va dasturxon</span></figcaption>
+      </figure>
+
+      <figure class="gal-item gal-wide" data-cat="mood">
+        <img src="images/gallery/05-zal-kechki.jpg" alt="Asosiy zalning kechki atmosferasi" loading="lazy">
+        <figcaption><b>05. Kechki zal</b><span>Issiq yoritish va bayram kayfiyati</span></figcaption>
+      </figure>
+
+      <figure class="gal-item gal-tall" data-cat="vip">
+        <img src="images/gallery/06-vip-burchak.jpg" alt="Bordo baxmal divanli alohida burchak" loading="lazy">
+        <figcaption><b>06. Alohida burchak</b><span>Oila va yaqin davra uchun</span></figcaption>
+      </figure>
+
+      <figure class="gal-item gal-tall" data-cat="vip">
+        <img src="images/gallery/07-banket-stol.jpg" alt="Uzun ziyofat stoli va dasturxon" loading="lazy">
+        <figcaption><b>07. Ziyofat stoli</b><span>Katta davralar va tadbirlar</span></figcaption>
+      </figure>
+
+      <figure class="gal-item gal-tall" data-cat="mood">
+        <img src="images/gallery/08-atrium-galereya.jpg" alt="Baland shift, qandil va yuqori galereya" loading="lazy">
+        <figcaption><b>08. Atrium va galereya</b><span>Qandil va yuqori qavat ko‘rinishi</span></figcaption>
+      </figure>
+
+      <figure class="gal-item gal-tall" data-cat="vip">
+        <img src="images/gallery/09-majlis-zal.jpg" alt="Biznes va konferensiya stoli" loading="lazy">
+        <figcaption><b>09. Biznes va majlis zali</b><span>Ishbilarmon uchrashuvlar uchun</span></figcaption>
+      </figure>
+
+      <figure class="gal-item gal-tall" data-cat="mood">
+        <img src="images/gallery/10-sahna-kechki.jpg" alt="Sahna, ekran va kechki dastur zonasi" loading="lazy">
+        <figcaption><b>10. Sahna va kechki zona</b><span>Kechki dastur va jonli muhit</span></figcaption>
+      </figure>
+    </div>
+
+    <div class="gal-cta">
+      <a href="#book" class="btn btn-gold" id="galBookBtn">Shu muhitda stol band qilish</a>
+    </div>
+  </section>
   <section class="sec visit" id="visit">
     <div class="info">
       <h2 data-i18n="visit_t"></h2>
@@ -106,5 +175,141 @@
 <script src="js/booking-form.js"></script>
 <script src="js/delivery.js"></script>
 <script src="js/mobile-bar.js"></script>
+<div class="gal-lightbox" id="galLightbox" aria-hidden="true">
+  <button type="button" class="gal-lb-close" id="galLbClose" aria-label="Yopish">&times;</button>
+  <button type="button" class="gal-lb-btn gal-lb-prev" id="galLbPrev" aria-label="Oldingi">&#10094;</button>
+  <div class="gal-lb-stage">
+    <img id="galLbImg" src="" alt="">
+    <div class="gal-lb-meta">
+      <span id="galLbCaption"></span>
+      <span id="galLbCount"></span>
+    </div>
+  </div>
+  <button type="button" class="gal-lb-btn gal-lb-next" id="galLbNext" aria-label="Keyingi">&#10095;</button>
+</div>
+
+<script>
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll(".gal-tab"));
+    var items = Array.prototype.slice.call(document.querySelectorAll("#galGrid .gal-item"));
+    var lb = document.getElementById("galLightbox");
+    var lbImg = document.getElementById("galLbImg");
+    var lbCap = document.getElementById("galLbCaption");
+    var lbCnt = document.getElementById("galLbCount");
+    var btnClose = document.getElementById("galLbClose");
+    var btnPrev = document.getElementById("galLbPrev");
+    var btnNext = document.getElementById("galLbNext");
+    var bookBtn = document.getElementById("galBookBtn");
+
+    var visibleList = items.slice();
+    var curIdx = 0;
+
+    /* Agar biror rasm nomi xato bo'lsa, kartani buzib ko'rsatmaslik */
+    items.forEach(function (card) {
+      var img = card.querySelector("img");
+      if (!img) return;
+      img.addEventListener("error", function () {
+        card.classList.add("is-broken");
+      });
+    });
+
+    /* Filtr tugmalari */
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        var filter = tab.getAttribute("data-gal-filter");
+        tabs.forEach(function (t) { t.classList.remove("active"); });
+        tab.classList.add("active");
+
+        visibleList = [];
+        items.forEach(function (el) {
+          var match = (filter === "all") || (el.getAttribute("data-cat") === filter);
+          el.classList.toggle("is-hidden", !match);
+          if (match) visibleList.push(el);
+        });
+      });
+    });
+
+    function openLb(idx) {
+      if (!visibleList.length || !lb || !lbImg) return;
+      curIdx = ((idx % visibleList.length) + visibleList.length) % visibleList.length;
+      var card = visibleList[curIdx];
+      var img = card.querySelector("img");
+      var title = card.querySelector("figcaption b");
+      if (!img || card.classList.contains("is-broken")) return;
+
+      lbImg.src = img.currentSrc || img.src;
+      lbImg.alt = img.alt || "";
+      if (lbCap) lbCap.textContent = title ? title.textContent : (img.alt || "");
+      if (lbCnt) lbCnt.textContent = (curIdx + 1) + " / " + visibleList.length;
+
+      lb.classList.add("open");
+      lb.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLb() {
+      if (!lb) return;
+      lb.classList.remove("open");
+      lb.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    items.forEach(function (el) {
+      el.addEventListener("click", function () {
+        var pos = visibleList.indexOf(el);
+        openLb(pos >= 0 ? pos : 0);
+      });
+    });
+
+    if (btnClose) btnClose.addEventListener("click", closeLb);
+    if (lb) {
+      lb.addEventListener("click", function (e) {
+        if (e.target === lb) closeLb();
+      });
+    }
+    if (btnPrev) {
+      btnPrev.addEventListener("click", function (e) {
+        e.stopPropagation();
+        openLb(curIdx - 1);
+      });
+    }
+    if (btnNext) {
+      btnNext.addEventListener("click", function (e) {
+        e.stopPropagation();
+        openLb(curIdx + 1);
+      });
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (!lb || !lb.classList.contains("open")) return;
+      if (e.key === "Escape") closeLb();
+      if (e.key === "ArrowLeft") openLb(curIdx - 1);
+      if (e.key === "ArrowRight") openLb(curIdx + 1);
+    });
+
+    var touchStartX = 0;
+    if (lb) {
+      lb.addEventListener("touchstart", function (e) {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      lb.addEventListener("touchend", function (e) {
+        var dx = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(dx) > 45) {
+          openLb(dx < 0 ? curIdx + 1 : curIdx - 1);
+        }
+      }, { passive: true });
+    }
+
+    if (bookBtn) {
+      bookBtn.addEventListener("click", function () {
+        var nameInput = document.querySelector("#form input[name='name']");
+        if (nameInput) {
+          setTimeout(function () { nameInput.focus(); }, 450);
+        }
+      });
+    }
+  })();
+</script>
 </body>
 </html>

@@ -100,7 +100,7 @@
   function renderHotelAndPool() {
     var hGrid = $("hotelGrid"), hInfo = $("hotelInfo"), pGrid = $("poolGrid");
 
-   if (hGrid && window.HOTEL_ROOMS) {
+if (hGrid && window.HOTEL_ROOMS) {
       var filteredRooms = window.HOTEL_ROOMS.filter(function(r) {
         if (currentRoomFilter === "all") return true;
         return r.id === currentRoomFilter;
@@ -113,14 +113,36 @@
 
         var contacts = window.POOL_DATA ? window.POOL_DATA.contacts : { phone: "551527070" };
         var priceDetail = r.dynamicPrices ? r.dynamicPrices : (r.types ? r.types[lang] : "");
-        
-        // Bu yerda data.js dagi r.telegramLink dan foydalanilyapti
-        var tgLink = r.telegramLink ? r.telegramLink : "https://t.me/AsrPlazaHotel_bot";
+        var roomLabel = (r.name && r.name.uz) ? r.name.uz.replace(/\s*toifasi$/i, "") : r.id;
+        var tgText = "Assalomu alaykum! Men " + roomLabel + " xonasini bron qilmoqchiman:\n\n" +
+        "🏨 Xona: " + roomLabel + "\n" +
+        "👥 Mehmonlar soni: \n" +
+        "📅 Kelish sanasi: \n" +
+        "🌙 Kecha soni: \n" +
+        "📞 Telefon: ";
+        var tgLink = "https://t.me/AsrPlazaHotel_bot?text=" + encodeURIComponent(tgText);
+        var roomImgs = (r.images && r.images.length) ? r.images : [r.img];
+
+        var slidesHtml = roomImgs.map(function(src, idx) {
+          return '<div class="room-slide' + (idx === 0 ? ' active' : '') + '" data-idx="' + idx + '">' +
+            '<img class="fac-img room-zoom-img" src="' + src + '" alt="' + r.name[lang] + ' ' + (idx + 1) + '" ' +
+            'data-room-id="' + r.id + '" data-slide-idx="' + idx + '" ' +
+            'onerror="this.parentElement.dataset.missing=1; if(window.syncRoomCarousel) window.syncRoomCarousel(this.closest(\'.room-carousel\'));">' +
+          '</div>';
+        }).join("");
+
+        var dotsHtml = roomImgs.map(function(_, idx) {
+          return '<button type="button" class="room-dot' + (idx === 0 ? ' active' : '') + '" data-dot="' + idx + '" aria-label="Rasm ' + (idx + 1) + '"></button>';
+        }).join("");
 
         return '<div class="fac-card">' +
-          '<div class="fac-img-wrap">' +
-            '<img class="fac-img" src="' + r.img + '" alt="' + r.name[lang] + '" onerror="this.src=\'images/logo.png\'">' +
+          '<div class="fac-img-wrap room-carousel" data-room-id="' + r.id + '" data-cur="0">' +
+            '<div class="room-slides">' + slidesHtml + '</div>' +
             '<span class="fac-badge">' + r.total[lang] + '</span>' +
+            '<span class="room-counter">1 / ' + roomImgs.length + '</span>' +
+            '<button type="button" class="room-nav room-prev" aria-label="Oldingi">&#10094;</button>' +
+            '<button type="button" class="room-nav room-next" aria-label="Keyingi">&#10095;</button>' +
+            '<div class="room-dots">' + dotsHtml + '</div>' +
           '</div>' +
           '<div class="fac-body">' +
             '<h3>' + r.name[lang] + '</h3>' +
@@ -135,6 +157,10 @@
           '</div>' +
         '</div>';
       }).join("");
+
+      hGrid.querySelectorAll(".room-carousel").forEach(function(box) {
+        if (window.syncRoomCarousel) window.syncRoomCarousel(box);
+      });
     }
 
     // Qoidalar va nonushta rasmlari qismi
@@ -423,4 +449,112 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
+/* ===== XONA KARUSELI VA FULLSCREEN KO'RISH ===== */
+  window.syncRoomCarousel = function(box, targetIdx) {
+    if (!box) return;
+    var validSlides = Array.prototype.filter.call(box.querySelectorAll(".room-slide"), function(s) {
+      return s.dataset.missing !== "1";
+    });
+    var dots = box.querySelectorAll(".room-dot");
+    var counter = box.querySelector(".room-counter");
+    var prev = box.querySelector(".room-prev");
+    var next = box.querySelector(".room-next");
+
+    box.querySelectorAll(".room-slide").forEach(function(s) {
+      if (s.dataset.missing === "1") s.style.display = "none";
+    });
+
+    if (validSlides.length === 0) {
+      box.innerHTML = '<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f1a2c,#1c2d4a);color:#c9a268;font-family:var(--head);padding:1rem;text-align:center;">' +
+        '<span style="font-size:0.75rem;letter-spacing:2px;text-transform:uppercase;opacity:0.8;">ASR PLAZA HOTEL</span>' +
+        '<strong style="font-size:1.3rem;margin-top:4px;color:#fff;">' + (box.dataset.roomId || "").toUpperCase() + '</strong>' +
+      '</div>';
+      return;
+    }
+
+    var cur = (typeof targetIdx === "number") ? targetIdx : (parseInt(box.dataset.cur, 10) || 0);
+    cur = ((cur % validSlides.length) + validSlides.length) % validSlides.length;
+    box.dataset.cur = cur;
+
+    validSlides.forEach(function(s, i) { s.classList.toggle("active", i === cur); });
+    dots.forEach(function(d, i) {
+      d.style.display = i < validSlides.length ? "inline-block" : "none";
+      d.classList.toggle("active", i === cur);
+    });
+
+    var multi = validSlides.length > 1;
+    if (prev) prev.style.display = multi ? "flex" : "none";
+    if (next) next.style.display = multi ? "flex" : "none";
+    if (counter) {
+      counter.style.display = multi ? "inline-block" : "none";
+      counter.textContent = (cur + 1) + " / " + validSlides.length;
+    }
+  };
+
+  document.addEventListener("click", function(e) {
+    var box = e.target.closest(".room-carousel");
+    if (box) {
+      if (e.target.closest(".room-prev")) {
+        e.preventDefault();
+        window.syncRoomCarousel(box, (parseInt(box.dataset.cur, 10) || 0) - 1);
+        return;
+      }
+      if (e.target.closest(".room-next")) {
+        e.preventDefault();
+        window.syncRoomCarousel(box, (parseInt(box.dataset.cur, 10) || 0) + 1);
+        return;
+      }
+      var dot = e.target.closest(".room-dot");
+      if (dot) {
+        e.preventDefault();
+        window.syncRoomCarousel(box, parseInt(dot.dataset.dot, 10) || 0);
+        return;
+      }
+    }
+
+var zImg = e.target.closest(".room-zoom-img");
+    if (zImg) {
+      e.preventDefault();
+      var rBox = zImg.closest(".room-carousel");
+      var roomId = zImg.dataset.roomId || (rBox ? rBox.dataset.roomId : "");
+      var roomObj = (window.HOTEL_ROOMS || []).find(function(item) { return item.id === roomId; });
+      var roomTitle = (roomObj && roomObj.name && roomObj.name[lang]) ? roomObj.name[lang] : roomId.toUpperCase();
+
+      var imgsToShow = [];
+      if (rBox) {
+        rBox.querySelectorAll(".room-slide").forEach(function(sl) {
+          if (sl.dataset.missing !== "1") {
+            var im = sl.querySelector("img");
+            if (im && im.src) imgsToShow.push({ src: im.src, title: roomTitle });
+          }
+        });
+      }
+      if (!imgsToShow.length && roomObj && Array.isArray(roomObj.images)) {
+        imgsToShow = roomObj.images.map(function(src) { return { src: src, title: roomTitle }; });
+      }
+      if (!imgsToShow.length) {
+        imgsToShow = [{ src: zImg.src, title: roomTitle }];
+      }
+
+      var curSlideIdx = rBox ? (parseInt(rBox.dataset.cur, 10) || 0) : 0;
+      if (window.openHotelLightbox) {
+        window.openHotelLightbox(imgsToShow, curSlideIdx);
+      }
+    }
+  });
+
+  var roomTouchX = 0;
+  document.addEventListener("touchstart", function(e) {
+    if (e.target.closest(".room-carousel")) roomTouchX = e.changedTouches[0].screenX;
+  }, { passive: true });
+
+  document.addEventListener("touchend", function(e) {
+    var box = e.target.closest(".room-carousel");
+    if (!box) return;
+    var diff = e.changedTouches[0].screenX - roomTouchX;
+    if (Math.abs(diff) > 40) {
+      var cur = parseInt(box.dataset.cur, 10) || 0;
+      window.syncRoomCarousel(box, diff < 0 ? cur + 1 : cur - 1);
+    }
+  }, { passive: true });
 })();

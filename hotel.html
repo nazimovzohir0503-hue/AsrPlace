@@ -83,7 +83,120 @@
     .fac-features li span {
       color: var(--gold);
     }
-
+  /* ===== XONA KARTOCHKASI: 4 TALIK SLAYD-GALEREYA ===== */
+    .room-carousel {
+      position: relative;
+      height: 250px;
+      background: #0f1a2c;
+      overflow: hidden;
+      border-radius: 16px 16px 0 0;
+      user-select: none;
+    }
+    .room-slides, .room-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .room-slide {
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+    .room-slide.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .room-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+      transition: transform 0.5s ease;
+    }
+    .fac-card:hover .room-slide.active img {
+      transform: scale(1.04);
+    }
+    .room-carousel::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 65px;
+      background: linear-gradient(to top, rgba(15, 26, 44, 0.82), transparent);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .room-counter {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 26, 44, 0.78);
+      color: #fff;
+      border: 1px solid rgba(201, 162, 104, 0.45);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      z-index: 6;
+      backdrop-filter: blur(4px);
+    }
+    .room-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(201, 162, 104, 0.7);
+      background: rgba(15, 26, 44, 0.72);
+      color: #fff;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+      opacity: 0;
+      transition: all 0.25s ease;
+      backdrop-filter: blur(4px);
+    }
+    .room-carousel:hover .room-nav {
+      opacity: 1;
+    }
+    .room-nav:hover {
+      background: var(--gold, #c9a268);
+      color: #0f1a2c;
+    }
+    .room-prev { left: 10px; }
+    .room-next { right: 10px; }
+    .room-dots {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 6;
+    }
+    .room-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .room-dot.active {
+      width: 20px;
+      background: var(--gold, #c9a268);
+    }
+    @media (max-width: 768px) {
+      .room-carousel { height: 220px; }
+      .room-nav { opacity: 1; width: 30px; height: 30px; }
+    }
     /* ===== STICKY BOOKING BAR (Ekranda doim turuvchi tezkor bron tugmasi) ===== */
     .sticky-booking-bar {
       position: fixed;
@@ -436,7 +549,7 @@
     const prevBtn = document.getElementById('hotelPrevBtn');
     const nextBtn = document.getElementById('hotelNextBtn');
     const sliderBox = document.getElementById('hotelSliderBox');
-    
+
     const lightbox = document.getElementById('hotelLightbox');
     const lightboxImg = document.getElementById('lightboxImg');
     const lightboxCaption = document.getElementById('lightboxCaption');
@@ -444,7 +557,7 @@
     const lbPrevBtn = document.getElementById('lbPrevBtn');
     const lbNextBtn = document.getElementById('lbNextBtn');
 
-    const galleryData = [
+    const topGalleryData = [
       { src: "images/hotel/exterior.jpg", title: "Mehmonxona binosi" },
       { src: "images/hotel/lounge.jpg", title: "Dam olish zoni (Lounge)" },
       { src: "images/hotel/lobby.jpg", title: "Qabulxona (Lobby)" },
@@ -454,78 +567,108 @@
       { src: "images/hotel/breakfast2.jpg", title: "Nonushta va shirinliklar" }
     ];
 
-    let currentIndex = 0;
+    let activeLbList = topGalleryData;
     let lightboxIndex = 0;
+    let currentIndex = 0;
     let autoTimer;
 
     let touchStartX = 0;
     let touchEndX = 0;
 
-    sliderBox.addEventListener('touchstart', (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-    }, { passive: true });
+    if (sliderBox) {
+      sliderBox.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
 
-    sliderBox.addEventListener('touchend', (e) => {
-      touchEndX = e.changedTouches[0].screenX;
-      if (touchEndX < touchStartX - 50) { nextSlide(); restartTimer(); }
-      if (touchEndX > touchStartX + 50) { prevSlide(); restartTimer(); }
-    }, { passive: true });
+      sliderBox.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        if (touchEndX < touchStartX - 50) { nextSlide(); restartTimer(); }
+        if (touchEndX > touchStartX + 50) { prevSlide(); restartTimer(); }
+      }, { passive: true });
+    }
 
     function updateSlide(index) {
+      if (!slides.length) return;
       slides.forEach(s => s.classList.remove('active'));
       thumbs.forEach(t => t.classList.remove('active'));
       currentIndex = (index + slides.length) % slides.length;
       slides[currentIndex].classList.add('active');
-      thumbs[currentIndex].classList.add('active');
+      if (thumbs[currentIndex]) thumbs[currentIndex].classList.add('active');
       const thumb = thumbs[currentIndex];
       const container = document.getElementById('hotelThumbnails');
-      const scrollLeftPos = thumb.offsetLeft - (container.offsetWidth / 2) + (thumb.offsetWidth / 2);
-      container.scrollTo({ left: scrollLeftPos, behavior: 'smooth' });
+      if (thumb && container) {
+        const scrollLeftPos = thumb.offsetLeft - (container.offsetWidth / 2) + (thumb.offsetWidth / 2);
+        container.scrollTo({ left: scrollLeftPos, behavior: 'smooth' });
+      }
     }
 
     function nextSlide() { updateSlide(currentIndex + 1); }
     function prevSlide() { updateSlide(currentIndex - 1); }
 
-    nextBtn.addEventListener('click', (e) => { e.preventDefault(); nextSlide(); restartTimer(); });
-    prevBtn.addEventListener('click', (e) => { e.preventDefault(); prevSlide(); restartTimer(); });
+    if (nextBtn) nextBtn.addEventListener('click', (e) => { e.preventDefault(); nextSlide(); restartTimer(); });
+    if (prevBtn) prevBtn.addEventListener('click', (e) => { e.preventDefault(); prevSlide(); restartTimer(); });
 
     thumbs.forEach(thumb => {
       thumb.addEventListener('click', (e) => {
         e.preventDefault();
-        updateSlide(parseInt(thumb.getAttribute('data-index')));
+        updateSlide(parseInt(thumb.getAttribute('data-index'), 10));
         restartTimer();
       });
     });
 
-    function openLightbox(index) {
-      lightboxIndex = (index + galleryData.length) % galleryData.length;
-      lightboxImg.src = galleryData[lightboxIndex].src;
-      lightboxCaption.textContent = `${galleryData[lightboxIndex].title} (${lightboxIndex + 1} / ${galleryData.length})`;
+    window.openHotelLightbox = function(list, index) {
+      if (!Array.isArray(list) || !list.length || !lightbox || !lightboxImg) return;
+      activeLbList = list;
+      lightboxIndex = ((index % activeLbList.length) + activeLbList.length) % activeLbList.length;
+      const item = activeLbList[lightboxIndex];
+      lightboxImg.src = item.src;
+      if (lightboxCaption) {
+        lightboxCaption.textContent = `${item.title} (${lightboxIndex + 1} / ${activeLbList.length})`;
+      }
       lightbox.classList.add('open');
       clearInterval(autoTimer);
-    }
+    };
 
+    // Xona kartochkasi ichidagi rasmlar (.room-zoom-img) emas, faqat umumiy mehmonxona/nonushta rasmlari (.zoomable-img)
     document.addEventListener('click', (e) => {
+      if (e.target.closest('.room-zoom-img')) return;
       const targetImg = e.target.closest('.zoomable-img');
       if (targetImg) {
         e.preventDefault();
-        const idx = parseInt(targetImg.getAttribute('data-index'));
-        if (!isNaN(idx)) openLightbox(idx);
+        const idx = parseInt(targetImg.getAttribute('data-index'), 10) || 0;
+        window.openHotelLightbox(topGalleryData, idx);
       }
     });
 
-    lbNextBtn.addEventListener('click', (e) => { e.stopPropagation(); openLightbox(lightboxIndex + 1); });
-    lbPrevBtn.addEventListener('click', (e) => { e.stopPropagation(); openLightbox(lightboxIndex - 1); });
+    if (lbNextBtn) {
+      lbNextBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.openHotelLightbox(activeLbList, lightboxIndex + 1);
+      });
+    }
+
+    if (lbPrevBtn) {
+      lbPrevBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.openHotelLightbox(activeLbList, lightboxIndex - 1);
+      });
+    }
 
     function closeLightbox() {
+      if (!lightbox) return;
       lightbox.classList.remove('open');
       startTimer();
     }
 
-    closeBtn.addEventListener('click', closeLightbox);
-    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+    if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+    if (lightbox) {
+      lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+    }
 
-    function startTimer() { autoTimer = setInterval(nextSlide, 5000); }
+    function startTimer() {
+      clearInterval(autoTimer);
+      autoTimer = setInterval(nextSlide, 5000);
+    }
     function restartTimer() { clearInterval(autoTimer); startTimer(); }
     startTimer();
   });

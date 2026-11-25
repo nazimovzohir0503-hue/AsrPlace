@@ -216,7 +216,13 @@ window.HOTEL_ROOMS = [
   {
     id: "standard",
     name: { uz: "Standard toifasi", ru: "Категория Стандарт", en: "Standard Category" },
-    img: "images/hotel/standard.jpg",
+    img: "images/hotel/standard1.jpg",
+    images: [
+      "images/hotel/standard1.jpg",
+      "images/hotel/standard2.jpg",
+      "images/hotel/standard3.jpg",
+      "images/hotel/standard4.jpg"
+    ],
     total: { uz: "1 kishilik / 2 kishilik", ru: "Одноместный / Двухместный", en: "Single / Double" },
     types: { uz: "1 kishilik: 500 000 so'm | 2 kishilik: 800 000 so'm", ru: "1 местный: 500 000 сум | 2 местный: 800 000 сум", en: "Single: 500,000 UZS | Double: 800,000 UZS" },
     features: {
@@ -224,12 +230,18 @@ window.HOTEL_ROOMS = [
       ru: ["Бесплатный Wi-Fi", "Smart TV", "Мини-бар", "Кондиционер", "Завтрак шведский стол", "Туристический сбор включен"],
       en: ["Free Wi-Fi", "Smart TV", "Mini-bar", "Air conditioning", "Buffet breakfast", "Tourism fee included"]
     },
-    telegramLink: "https://t.me/AsrPlazaHotel_bot?text=Assalomu%20alaykum!%20Men%20Standard%20xonasini%20bron%20qilmoqchiman:%0A%0A🏨%20Xona:%20Standard%0A👥%20Mehmonlar%20soni:%20%0A📅%20Kelish%20sanasi:%20%0A📞%20Telefon:%20"
+    telegramLink: "https://t.me/AsrPlazaHotel_bot?text=Assalomu%20alaykum!%20Men%20Standard%20xonasini%20bron%20qilmoqchiman:%0A%0A%F0%9F%8F%A8%20Xona:%20Standard%0A%F0%9F%91%A5%20Mehmonlar%20soni:%20%0A%F0%9F%93%85%20Kelish%20sanasi:%20%0A%F0%9F%8C%99%20Kecha%20soni:%20%0A%F0%9F%93%9E%20Telefon:%20"
   },
   {
     id: "deluxe",
     name: { uz: "Deluxe toifasi", ru: "Категория Делюкс", en: "Deluxe Category" },
-    img: "images/hotel/deluxe.jpg",
+    img: "images/hotel/deluxe1.jpg",
+    images: [
+      "images/hotel/deluxe1.jpg",
+      "images/hotel/deluxe2.jpg",
+      "images/hotel/deluxe3.jpg",
+      "images/hotel/deluxe4.jpg"
+    ],
     total: { uz: "2 kishilik", ru: "Двухместный", en: "Double" },
     types: { uz: "Narxi: 1 000 000 so'm", ru: "Цена: 1 000 000 сум", en: "Price: 1,000,000 UZS" },
     features: {
@@ -237,12 +249,18 @@ window.HOTEL_ROOMS = [
       ru: ["Большая кровать", "Smart TV 4K", "Мини-бар", "Красивый вид", "Завтрак включен", "Туристический сбор включен"],
       en: ["King bed", "Smart TV 4K", "Mini-bar", "Great view", "Breakfast included", "Tourism fee included"]
     },
-    telegramLink: "https://t.me/AsrPlazaHotel_bot?text=Assalomu%20alaykum!%20Men%20Deluxe%20xonasini%20bron%20qilmoqchiman:%0A%0A🏨%20Xona:%20Deluxe%0A👥%20Mehmonlar%20soni:%20%0A📅%20Kelish%20sanasi:%20%0A📞%20Telefon:%20"
+    telegramLink: "https://t.me/AsrPlazaHotel_bot?text=Assalomu%20alaykum!%20Men%20Deluxe%20xonasini%20bron%20qilmoqchiman:%0A%0A%F0%9F%8F%A8%20Xona:%20Deluxe%0A%F0%9F%91%A5%20Mehmonlar%20soni:%20%0A%F0%9F%93%85%20Kelish%20sanasi:%20%0A%F0%9F%8C%99%20Kecha%20soni:%20%0A%F0%9F%93%9E%20Telefon:%20"
   },
   {
     id: "triple",
     name: { uz: "Triple toifasi", ru: "Категория Трайпл", en: "Triple Category" },
-    img: "images/hotel/triple.jpg",
+    img: "images/hotel/triple1.jpg",
+    images: [
+      "images/hotel/triple1.jpg",
+      "images/hotel/triple2.jpg",
+      "images/hotel/triple3.jpg",
+      "images/hotel/triple4.jpg"
+    ],
     total: { uz: "3 kishilik", ru: "Трехместный", en: "Triple" },
     types: { uz: "Narxi: 1 200 000 so'm", ru: "Цена: 1 200 000 сум", en: "Price: 1,200,000 UZS" },
     features: {
@@ -250,12 +268,18 @@ window.HOTEL_ROOMS = [
       ru: ["3 места", "Smart TV", "Мини-бар", "Просторный номер", "Завтрак включен", "Туристический сбор включен"],
       en: ["3 beds", "Smart TV", "Mini-bar", "Spacious room", "Breakfast included", "Tourism fee included"]
     },
-    telegramLink: "https://t.me/AsrPlazaHotel_bot?text=Assalomu%20alaykum!%20Men%20Triple%20xonasini%20bron%20qilmoqchiman:%0A%0A🏨%20Xona:%20Triple%0A👥%20Mehmonlar%20soni:%20%0A📅%20Kelish%20sanasi:%20%0A📞%20Telefon:%20"
+    telegramLink: "https://t.me/AsrPlazaHotel_bot?text=Assalomu%20alaykum!%20Men%20Triple%20xonasini%20bron%20qilmoqchiman:%0A%0A%F0%9F%8F%A8%20Xona:%20Triple%0A%F0%9F%91%A5%20Mehmonlar%20soni:%20%0A%F0%9F%93%85%20Kelish%20sanasi:%20%0A%F0%9F%8C%99%20Kecha%20soni:%20%0A%F0%9F%93%9E%20Telefon:%20"
   },
   {
     id: "luxury",
     name: { uz: "Luxury toifasi", ru: "Категория Люкс", en: "Luxury Category" },
-    img: "images/hotel/luxury.jpg",
+    img: "images/hotel/luxury1.jpg",
+    images: [
+      "images/hotel/luxury1.jpg",
+      "images/hotel/luxury2.jpg",
+      "images/hotel/luxury3.jpg",
+      "images/hotel/luxury4.jpg"
+    ],
     total: { uz: "VIP Sharoit", ru: "VIP Условия", en: "VIP Conditions" },
     types: { uz: "Narxi: 1 800 000 so'm", ru: "Цена: 1 800 000 сум", en: "Price: 1,800,000 UZS" },
     features: {
@@ -263,7 +287,7 @@ window.HOTEL_ROOMS = [
       ru: ["Премиум дизайн", "Джакузи", "VIP сервис", "Особый вид", "Завтрак включен", "Туристический сбор включен"],
       en: ["Premium design", "Jacuzzi", "VIP service", "Special view", "Breakfast included", "Tourism fee included"]
     },
-    telegramLink: "https://t.me/AsrPlazaHotel_bot?text=Assalomu%20alaykum!%20Men%20Luxury%20xonasini%20bron%20qilmoqchiman:%0A%0A🏨%20Xona:%20Luxury%0A👥%20Mehmonlar%20soni:%20%0A📅%20Kelish%20sanasi:%20%0A📞%20Telefon:%20"
+    telegramLink: "https://t.me/AsrPlazaHotel_bot?text=Assalomu%20alaykum!%20Men%20Luxury%20xonasini%20bron%20qilmoqchiman:%0A%0A%F0%9F%8F%A8%20Xona:%20Luxury%0A%F0%9F%91%A5%20Mehmonlar%20soni:%20%0A%F0%9F%93%85%20Kelish%20sanasi:%20%0A%F0%9F%8C%99%20Kecha%20soni:%20%0A%F0%9F%93%9E%20Telefon:%20"
   }
 ];
 
