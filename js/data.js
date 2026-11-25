@@ -10,7 +10,8 @@ window.SITE = {
   email: "",                         // TODO: haqiqiy email yozing (bo'sh bo'lsa sayt uni ko'rsatmaydi)
   // Cloudflare Worker manzili (telegram-worker.js deploy qilingach shu yerga qo'ying).
   // Bo'sh qoldirilsa, bron eski usulda: Telegram ochiladi.
-  workerUrl: "",                     // masalan: "https://asr-bron.SIZNING-NOM.workers.dev"
+  workerUrl: "https://asr-restoran-bron.nazimovtohir0503.workers.dev",
+  orderBot: "asrplaza_order_bot",
   instagram: "https://www.instagram.com/asrplaza?psln=MXFoaXphcmJ0bGZxcQ==",   // TODO
   telegram: "https://t.me/asrplaza_bron",             // TODO
   open: 11, close: 22,               // ish vaqti (soat), har kuni
