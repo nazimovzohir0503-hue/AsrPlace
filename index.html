@@ -311,5 +311,319 @@
     }
   })();
 </script>
+<script>
+(function () {
+  "use strict";
+
+  var modal, stage, img, titleEl, resetBtn, prevBtn, nextBtn;
+  var slides = [], idx = 0, scale = 1, posX = 0, posY = 0;
+
+  function buildUI() {
+    if (document.getElementById("asrZoomOverlay")) return;
+    modal = document.createElement("div");
+    modal.id = "asrZoomOverlay";
+    modal.style.cssText =
+      "display:none;position:fixed;inset:0;z-index:2147483647;" +
+      "background:#0b1220;flex-direction:column;user-select:none;touch-action:none;";
+
+    modal.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;color:#fff;gap:8px;background:rgba(0,0,0,0.55);">' +
+        '<span id="azTitle" style="font-weight:700;font-size:0.95rem;color:#c9a268;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Menyu</span>' +
+        '<div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">' +
+          '<button type="button" id="azOut" style="width:36px;height:36px;border-radius:50%;border:1px solid #c9a268;background:rgba(255,255,255,0.14);color:#fff;font-size:1.2rem;font-weight:700;">−</button>' +
+          '<button type="button" id="azReset" style="height:36px;padding:0 10px;border-radius:999px;border:1px solid #c9a268;background:rgba(255,255,255,0.14);color:#fff;font-size:0.82rem;font-weight:700;">100%</button>' +
+          '<button type="button" id="azIn" style="width:36px;height:36px;border-radius:50%;border:1px solid #c9a268;background:rgba(255,255,255,0.14);color:#fff;font-size:1.2rem;font-weight:700;">+</button>' +
+          '<button type="button" id="azClose" style="width:38px;height:38px;border-radius:50%;border:none;background:#c9a268;color:#0b1220;font-size:1.35rem;font-weight:700;">&times;</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="azStage" style="position:relative;flex:1;width:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;">' +
+        '<img id="azImg" src="" alt="" style="max-width:96vw;max-height:80vh;object-fit:contain;border-radius:10px;transform-origin:center center;will-change:transform;pointer-events:none;">' +
+      '</div>' +
+      '<button type="button" id="azPrev" style="position:fixed;left:10px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:none;background:#c9a268;color:#0b1220;font-size:1.4rem;font-weight:700;z-index:2;">&#8249;</button>' +
+      '<button type="button" id="azNext" style="position:fixed;right:10px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:none;background:#c9a268;color:#0b1220;font-size:1.4rem;font-weight:700;z-index:2;">&#8250;</button>';
+
+    document.body.appendChild(modal);
+    stage = document.getElementById("azStage");
+    img = document.getElementById("azImg");
+    titleEl = document.getElementById("azTitle");
+    resetBtn = document.getElementById("azReset");
+    prevBtn = document.getElementById("azPrev");
+    nextBtn = document.getElementById("azNext");
+
+    document.getElementById("azIn").onclick = function () { setScale(scale + 0.5); };
+    document.getElementById("azOut").onclick = function () { setScale(scale - 0.5); };
+    resetBtn.onclick = function () { scale = 1; posX = 0; posY = 0; apply(); };
+    document.getElementById("azClose").onclick = function () { modal.style.display = "none"; };
+    prevBtn.onclick = function () { go(idx - 1); };
+    nextBtn.onclick = function () { go(idx + 1); };
+
+    stage.addEventListener("wheel", function (e) {
+      if (modal.style.display !== "flex") return;
+      e.preventDefault();
+      setScale(scale + (e.deltaY < 0 ? 0.35 : -0.35));
+    }, { passive: false });
+
+    var drag = false, sx = 0, sy = 0, lastTap = 0;
+    stage.addEventListener("mousedown", function (e) {
+      drag = true; sx = e.clientX - posX; sy = e.clientY - posY;
+    });
+    window.addEventListener("mousemove", function (e) {
+      if (!drag || scale <= 1) return;
+      posX = e.clientX - sx; posY = e.clientY - sy; apply();
+    });
+    window.addEventListener("mouseup", function () { drag = false; });
+
+    stage.addEventListener("dblclick", function () {
+      scale = scale > 1 ? 1 : 2.2; posX = 0; posY = 0; apply();
+    });
+
+    var mode = "", tx = 0, ty = 0, d0 = 0, s0 = 1;
+    function pDist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+
+    stage.addEventListener("touchstart", function (e) {
+      if (e.touches.length === 2) {
+        mode = "pinch"; d0 = pDist(e.touches); s0 = scale;
+      } else if (e.touches.length === 1) {
+        var now = Date.now();
+        if (now - lastTap < 280) {
+          scale = scale > 1 ? 1 : 2.2; posX = 0; posY = 0; apply(); lastTap = 0; return;
+        }
+        lastTap = now;
+        mode = "pan"; tx = e.touches[0].clientX - posX; ty = e.touches[0].clientY - posY;
+      }
+    }, { passive: true });
+
+    stage.addEventListener("touchmove", function (e) {
+      if (mode === "pinch" && e.touches.length === 2) {
+        e.preventDefault();
+        setScale(s0 * (pDist(e.touches) / d0));
+      } else if (mode === "pan" && e.touches.length === 1 && scale > 1) {
+        e.preventDefault();
+        posX = e.touches[0].clientX - tx; posY = e.touches[0].clientY - ty; apply();
+      }
+    }, { passive: false });
+
+    stage.addEventListener("touchend", function (e) {
+      if (mode === "pan" && scale === 1 && e.changedTouches.length === 1) {
+        var dx = e.changedTouches[0].clientX - tx;
+        if (Math.abs(dx) > 55 && slides.length > 1) go(dx < 0 ? idx + 1 : idx - 1);
+      }
+      if (e.touches.length === 0) mode = "";
+    }, { passive: true });
+  }
+
+  function setScale(val) {
+    scale = Math.min(4, Math.max(1, +val.toFixed(2)));
+    apply();
+  }
+
+  function apply() {
+    if (scale <= 1) { scale = 1; posX = 0; posY = 0; }
+    img.style.transform = "translate(" + posX + "px," + posY + "px) scale(" + scale + ")";
+    resetBtn.textContent = Math.round(scale * 100) + "%";
+  }
+
+  function go(n) {
+    if (!slides.length) return;
+    idx = (n + slides.length) % slides.length;
+    var el = slides[idx];
+    img.src = el.currentSrc || el.getAttribute("src") || "";
+    scale = 1; posX = 0; posY = 0; apply();
+    titleEl.textContent = (el.alt || "Menyu") + " · " + (idx + 1) + " / " + slides.length;
+    prevBtn.style.display = nextBtn.style.display = slides.length > 1 ? "flex" : "none";
+  }
+
+  window.openAsrMenuZoom = function (clickedImg) {
+    buildUI();
+    slides = Array.prototype.slice.call(
+      document.querySelectorAll("#dishes img, .menu-slider-wrap img, .ms-track img")
+    ).filter(function (im) { return im.getAttribute("src"); });
+    if (!slides.length && clickedImg) slides = [clickedImg];
+    if (!slides.length) return;
+    var i = clickedImg ? slides.indexOf(clickedImg) : 0;
+    go(i >= 0 ? i : 0);
+    modal.style.display = "flex";
+  };
+
+  function findMenuImgFromTarget(target) {
+    if (!target || !target.closest) return null;
+    if (target.closest(".ms-btn, .ms-dot, .ms-dl, .brd")) return null;
+    var slideOrWrap = target.closest("#dishes .ms-slide, .menu-slider-wrap .ms-slide, #dishes .ms-track-wrap");
+    if (!slideOrWrap) return null;
+    return target.tagName === "IMG" ? target : slideOrWrap.querySelector("img");
+  }
+
+  var tapStartX = 0, tapStartY = 0, lastOpenTs = 0;
+  document.addEventListener("touchstart", function (e) {
+    if (e.touches && e.touches.length === 1) {
+      tapStartX = e.touches[0].clientX;
+      tapStartY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+
+  document.addEventListener("touchend", function (e) {
+    if (!e.changedTouches || e.changedTouches.length !== 1) return;
+    var dx = Math.abs(e.changedTouches[0].clientX - tapStartX);
+    var dy = Math.abs(e.changedTouches[0].clientY - tapStartY);
+    if (dx < 12 && dy < 12) {
+      var im = findMenuImgFromTarget(e.target);
+      if (im) {
+        lastOpenTs = Date.now();
+        window.openAsrMenuZoom(im);
+      }
+    }
+  }, { passive: true });
+
+  document.addEventListener("click", function (e) {
+    if (Date.now() - lastOpenTs < 400) return;
+    var im = findMenuImgFromTarget(e.target);
+    if (im) {
+      e.preventDefault();
+      window.openAsrMenuZoom(im);
+    }
+  }, true);
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var GAL_I18N = {
+    uz: {
+      title: "Restoran muhiti va galereya",
+      lead: "Fasad, asosiy zal, VIP burchaklar, ziyofat stollari va kechki atmosfera bir joyda.",
+      filters: {
+        all: "Barchasi (10)",
+        hall: "Zal va fasad",
+        vip: "VIP va ziyofat",
+        mood: "Atmosfera va sahna"
+      },
+      bookBtn: "Shu muhitda stol band qilish",
+      items: {
+        "01": { b: "01. Fasad va kirish", s: "Shom yoritishidagi monumental kirish", alt: "Asr Plaza restoranining kechki fasadi" },
+        "02": { b: "02. Kirish va brend devor", s: "Zinapoya va tilla yoritish", alt: "Kirish devori va ko‘zguli zinapoya" },
+        "03": { b: "03. Kutish burchagi", s: "Yumshoq divan va shinam muhit", alt: "Zumrad baxmal divanli kutish burchagi" },
+        "04": { b: "04. Asosiy zal", s: "Kenglik, yashil baxmal va dasturxon", alt: "Asosiy zalning umumiy ko‘rinishi" },
+        "05": { b: "05. Kechki zal", s: "Issiq yoritish va bayram kayfiyati", alt: "Asosiy zalning kechki atmosferasi" },
+        "06": { b: "06. Alohida burchak", s: "Oila va yaqin davra uchun", alt: "Bordo baxmal divanli alohida burchak" },
+        "07": { b: "07. Ziyofat stoli", s: "Katta davralar va tadbirlar", alt: "Uzun ziyofat stoli va dasturxon" },
+        "08": { b: "08. Atrium va galereya", s: "Qandil va yuqori qavat ko‘rinishi", alt: "Baland shift, qandil va yuqori galereya" },
+        "09": { b: "09. Biznes va majlis zali", s: "Ishbilarmon uchrashuvlar uchun", alt: "Biznes va konferensiya stoli" },
+        "10": { b: "10. Sahna va kechki zona", s: "Kechki dastur va jonli muhit", alt: "Sahna, ekran va kechki dastur zonasi" }
+      }
+    },
+    ru: {
+      title: "Атмосфера ресторана и галерея",
+      lead: "Фасад, основной зал, VIP-зоны, банкетные столы и вечерняя атмосфера в одном месте.",
+      filters: {
+        all: "Все (10)",
+        hall: "Зал и фасад",
+        vip: "VIP и банкет",
+        mood: "Атмосфера и сцена"
+      },
+      bookBtn: "Забронировать стол в этой атмосфере",
+      items: {
+        "01": { b: "01. Фасад и вход", s: "Монументальный вход в вечерней подсветке", alt: "Вечерний фасад ресторана Asr Plaza" },
+        "02": { b: "02. Вход и брендовая стена", s: "Лестница и золотая подсветка", alt: "Входная стена и зеркальная лестница" },
+        "03": { b: "03. Зона ожидания", s: "Мягкий диван и уютная атмосфера", alt: "Зона ожидания с изумрудным бархатным диваном" },
+        "04": { b: "04. Основной зал", s: "Просторный зал, изумрудный бархат и сервировка", alt: "Общий вид основного зала" },
+        "05": { b: "05. Вечерний зал", s: "Тёплый свет и праздничное настроение", alt: "Вечерняя атмосфера основного зала" },
+        "06": { b: "06. Уединённый уголок", s: "Для семьи и близкого круга", alt: "Отдельный уголок с бордовым бархатным диваном" },
+        "07": { b: "07. Банкетный стол", s: "Для больших компаний и мероприятий", alt: "Длинный банкетный стол и сервировка" },
+        "08": { b: "08. Атриум и галерея", s: "Люстра и вид с верхнего уровня", alt: "Высокий потолок, люстра и верхняя галерея" },
+        "09": { b: "09. Бизнес и переговорный зал", s: "Для деловых встреч и переговоров", alt: "Стол для бизнеса и конференций" },
+        "10": { b: "10. Сцена и вечерняя зона", s: "Вечерняя программа и живая атмосфера", alt: "Сцена, экран и зона вечерней программы" }
+      }
+    },
+    en: {
+      title: "Restaurant Ambiance & Gallery",
+      lead: "Facade, main dining hall, VIP corners, banquet tables, and evening atmosphere in one place.",
+      filters: {
+        all: "All (10)",
+        hall: "Hall & Facade",
+        vip: "VIP & Banquet",
+        mood: "Ambiance & Stage"
+      },
+      bookBtn: "Book a Table in This Setting",
+      items: {
+        "01": { b: "01. Facade & Entrance", s: "Monumental entrance in evening lighting", alt: "Evening facade of Asr Plaza restaurant" },
+        "02": { b: "02. Entrance & Brand Wall", s: "Staircase and warm gold illumination", alt: "Entrance wall and mirrored staircase" },
+        "03": { b: "03. Lounge & Waiting Area", s: "Plush sofa and welcoming ambiance", alt: "Waiting lounge with emerald velvet sofa" },
+        "04": { b: "04. Main Dining Hall", s: "Spacious hall, emerald velvet and table setting", alt: "Overview of the main dining hall" },
+        "05": { b: "05. Evening Hall", s: "Warm lighting and celebratory atmosphere", alt: "Evening ambiance of the main hall" },
+        "06": { b: "06. Private Corner", s: "For family gatherings and close company", alt: "Private corner with burgundy velvet sofa" },
+        "07": { b: "07. Banquet Table", s: "For large groups and special events", alt: "Long banquet table and setting" },
+        "08": { b: "08. Atrium & Gallery", s: "Chandelier and upper-level view", alt: "High ceiling, chandelier, and upper gallery" },
+        "09": { b: "09. Business & Meeting Room", s: "Designed for business meetings", alt: "Business and conference table" },
+        "10": { b: "10. Stage & Evening Zone", s: "Evening program and lively atmosphere", alt: "Stage, screen, and evening program area" }
+      }
+    }
+  };
+
+  function currentLang() {
+    var l = (document.documentElement.lang || "").toLowerCase();
+    if (GAL_I18N[l]) return l;
+    try {
+      var s = (localStorage.getItem("lang") || "").toLowerCase();
+      if (GAL_I18N[s]) return s;
+    } catch (e) {}
+    return "uz";
+  }
+
+  function applyGalleryI18n() {
+    var lang = currentLang();
+    var dict = GAL_I18N[lang] || GAL_I18N.uz;
+
+    var titleEl = document.querySelector("#gallery .gal-title");
+    var leadEl = document.querySelector("#gallery .gal-lead");
+    var bookBtn = document.getElementById("galBookBtn");
+    if (titleEl) titleEl.textContent = dict.title;
+    if (leadEl) leadEl.textContent = dict.lead;
+    if (bookBtn) bookBtn.textContent = dict.bookBtn;
+
+    document.querySelectorAll("#gallery [data-gal-filter]").forEach(function (btn) {
+      var key = btn.getAttribute("data-gal-filter");
+      if (dict.filters[key]) btn.textContent = dict.filters[key];
+    });
+
+    document.querySelectorAll("#galGrid .gal-item").forEach(function (item) {
+      var img = item.querySelector("img");
+      var bEl = item.querySelector("figcaption b");
+      var sEl = item.querySelector("figcaption span");
+      var src = img ? (img.getAttribute("src") || "") : "";
+      var m = src.match(/(0[1-9]|10)-/);
+      var code = m ? m[1] : null;
+      if (!code || !dict.items[code]) return;
+
+      if (bEl) bEl.textContent = dict.items[code].b;
+      if (sEl) sEl.textContent = dict.items[code].s;
+      if (img) img.alt = dict.items[code].alt;
+    });
+
+    var lb = document.getElementById("galLightbox");
+    var lbImg = document.getElementById("galLbImg");
+    var lbCap = document.getElementById("galLbCaption");
+    if (lb && lb.classList.contains("open") && lbImg && lbCap) {
+      var curSrc = lbImg.getAttribute("src") || "";
+      var cm = curSrc.match(/(0[1-9]|10)-/);
+      if (cm && dict.items[cm[1]]) {
+        lbCap.textContent = dict.items[cm[1]].b;
+      }
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("[data-lang]")) {
+      setTimeout(applyGalleryI18n, 20);
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyGalleryI18n);
+  } else {
+    applyGalleryI18n();
+  }
+})();
+</script>
 </body>
 </html>

@@ -389,3 +389,161 @@
     margin-top: 0.7rem !important;
   }
 }
+/* ===== MENYU ZOOM LIGHTBOX (KATTALASHTIRISH VA SURISH) ===== */
+.menu-zoom-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(11, 19, 32, 0.96);
+  backdrop-filter: blur(8px);
+  flex-direction: column;
+  user-select: none;
+  touch-action: none;
+}
+
+.menu-zoom-modal.open {
+  display: flex;
+}
+
+.mz-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  color: #fff;
+  background: linear-gradient(to bottom, rgba(11, 19, 32, 0.95), transparent);
+  z-index: 2;
+  gap: 10px;
+}
+
+.mz-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--gold, #c9a268);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mz-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mz-btn {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 1px solid rgba(201, 162, 104, 0.45);
+  border-radius: 999px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 11px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.mz-btn:hover {
+  background: var(--gold, #c9a268);
+  color: #0b1320;
+}
+
+.mz-stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+}
+
+.mz-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.mz-stage img {
+  max-width: 94vw;
+  max-height: 78vh;
+  object-fit: contain;
+  border-radius: 12px;
+  transform-origin: center center;
+  will-change: transform;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.mz-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(201, 162, 104, 0.9);
+  color: #1b2433;
+  border: none;
+  font-size: 1.5rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.mz-prev { left: 12px; }
+.mz-next { right: 12px; }
+
+.mz-hint {
+  text-align: center;
+  padding: 10px 14px 14px;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.72);
+  z-index: 2;
+}
+
+@media (max-width: 768px) {
+  .mz-nav {
+    width: 38px;
+    height: 38px;
+    font-size: 1.25rem;
+  }
+  .mz-prev { left: 8px; }
+  .mz-next { right: 8px; }
+}
+/* Sahifada yon tomonga chiqib ketishni oldini olish */
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+/* Mobil menyu (drawer) ochilganda strelkalar va tugmalar ustiga chiqmasligi uchun */
+body.nav-open .ms-btn,
+body.menu-open .ms-btn,
+.nav-open .ms-btn,
+.menu-open .ms-btn,
+.mobile-menu.open ~ * .ms-btn,
+.nav-drawer.open ~ * .ms-btn {
+  z-index: 1 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Agar mobil menyu klassi boshqacha nomlangan bo'lsa, ko'pgina keng tarqalgan variantlar uchun */
+.nav.open .ms-btn,
+.drawer.open .ms-btn,
+[aria-expanded="true"] ~ .main .ms-btn,
+[aria-expanded="true"] ~ main .ms-btn {
+  z-index: 1 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

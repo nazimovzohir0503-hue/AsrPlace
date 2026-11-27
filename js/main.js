@@ -384,6 +384,7 @@ if (hGrid && window.HOTEL_ROOMS) {
 
  render();
   fetchLivePrices();
+})();
 
   /* ===== BASSEYN VA BOSHQA RASMLAR UCHUN SCROLL ANIMATSIYASI (QALQIB CHIQISH) ===== */
   var bentoItems = document.querySelectorAll(".bento-item");
@@ -557,4 +558,215 @@ var zImg = e.target.closest(".room-zoom-img");
       window.syncRoomCarousel(box, diff < 0 ? cur + 1 : cur - 1);
     }
   }, { passive: true });
-})();
+/* ===== MENYU SAHIFALARINI KATTALASHTIRISH VA SURISH (ZOOM + PAN) ===== */
+  (function initMenuZoomViewer() {
+    var modal = document.createElement("div");
+    modal.className = "menu-zoom-modal";
+    modal.id = "menuZoomModal";
+    modal.setAttribute("aria-hidden", "true");
+    modal.innerHTML =
+      '<div class="mz-top">' +
+        '<div class="mz-title" id="mzTitle">Menyu</div>' +
+        '<div class="mz-controls">' +
+          '<button type="button" class="mz-btn" id="mzOut" aria-label="Kichiklashtirish">−</button>' +
+          '<button type="button" class="mz-btn" id="mzReset" aria-label="Asl holati">100%</button>' +
+          '<button type="button" class="mz-btn" id="mzIn" aria-label="Yaqinlashtirish">+</button>' +
+          '<button type="button" class="mz-btn" id="mzClose" aria-label="Yopish">&times;</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="mz-stage" id="mzStage">' +
+        '<img id="mzImg" src="" alt="">' +
+      '</div>' +
+      '<button type="button" class="mz-nav mz-prev" id="mzPrev" aria-label="Oldingi">&#8249;</button>' +
+      '<button type="button" class="mz-nav mz-next" id="mzNext" aria-label="Keyingi">&#8250;</button>' +
+      '<div class="mz-hint" id="mzHint">Yaqinlashtirish: +/− yoki 2 marta bosing · Surish: barmoq yoki sichqoncha bilan ushlab torting</div>';
+    document.body.appendChild(modal);
+
+    var stage = $("mzStage");
+    var img = $("mzImg");
+    var titleEl = $("mzTitle");
+    var resetBtn = $("mzReset");
+    var prevBtn = $("mzPrev");
+    var nextBtn = $("mzNext");
+
+    var slides = [];
+    var idx = 0;
+    var scale = 1;
+    var posX = 0;
+    var posY = 0;
+    var MIN_SCALE = 1;
+    var MAX_SCALE = 4;
+
+    function applyTransform(smooth) {
+      img.style.transition = smooth ? "transform 0.22s ease" : "none";
+      if (scale <= 1) {
+        scale = 1;
+        posX = 0;
+        posY = 0;
+      }
+      img.style.transform = "translate(" + posX + "px, " + posY + "px) scale(" + scale + ")";
+      if (resetBtn) resetBtn.textContent = Math.round(scale * 100) + "%";
+    }
+
+    function showSlide(newIdx) {
+      if (!slides.length) return;
+      idx = (newIdx + slides.length) % slides.length;
+      var target = slides[idx];
+      img.src = target.currentSrc || target.src;
+      img.alt = target.alt || "";
+      scale = 1;
+      posX = 0;
+      posY = 0;
+      applyTransform(false);
+
+      var catName = (cat && typeof t === "function") ? t("c_" + cat) : "";
+      if (titleEl) {
+        titleEl.textContent = (catName ? catName + " · " : "") + (idx + 1) + " / " + slides.length;
+      }
+      var multi = slides.length > 1;
+      if (prevBtn) prevBtn.style.display = multi ? "flex" : "none";
+      if (nextBtn) nextBtn.style.display = multi ? "flex" : "none";
+    }
+
+    function openZoom(clickedImg) {
+      slides = Array.prototype.slice.call(document.querySelectorAll("#dishes .ms-slide img"));
+      if (!slides.length) return;
+      var start = slides.indexOf(clickedImg);
+      showSlide(start >= 0 ? start : 0);
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeZoom() {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    function zoomBy(delta) {
+      scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, +(scale + delta).toFixed(2)));
+      applyTransform(true);
+    }
+
+    /* Slayderdagi rasmga bosilganda ochish */
+    document.addEventListener("click", function (e) {
+      var slideImg = e.target.closest("#dishes .ms-slide img");
+      if (slideImg) {
+        e.preventDefault();
+        openZoom(slideImg);
+      }
+    });
+
+    $("mzIn").onclick = function () { zoomBy(0.5); };
+    $("mzOut").onclick = function () { zoomBy(-0.5); };
+    $("mzReset").onclick = function () { scale = 1; posX = 0; posY = 0; applyTransform(true); };
+    $("mzClose").onclick = closeZoom;
+    prevBtn.onclick = function (e) { e.stopPropagation(); showSlide(idx - 1); };
+    nextBtn.onclick = function (e) { e.stopPropagation(); showSlide(idx + 1); };
+
+    /* Kompyuter: sichqoncha g'ildiragi bilan zoom */
+    stage.addEventListener("wheel", function (e) {
+      if (!modal.classList.contains("open")) return;
+      e.preventDefault();
+      zoomBy(e.deltaY < 0 ? 0.35 : -0.35);
+    }, { passive: false });
+
+    /* Sichqoncha bilan ushlab surish (Drag / Pan) */
+    var dragging = false, startX = 0, startY = 0, lastClickTime = 0;
+    stage.addEventListener("mousedown", function (e) {
+      if (e.button !== 0) return;
+      dragging = true;
+      stage.classList.add("is-dragging");
+      startX = e.clientX - posX;
+      startY = e.clientY - posY;
+    });
+
+    window.addEventListener("mousemove", function (e) {
+      if (!dragging || scale <= 1) return;
+      posX = e.clientX - startX;
+      posY = e.clientY - startY;
+      applyTransform(false);
+    });
+
+    window.addEventListener("mouseup", function () {
+      if (!dragging) return;
+      dragging = false;
+      stage.classList.remove("is-dragging");
+    });
+
+    /* Ikki marta bosish (Double click / tap zoom) */
+    stage.addEventListener("dblclick", function () {
+      if (scale > 1) {
+        scale = 1; posX = 0; posY = 0;
+      } else {
+        scale = 2.2;
+      }
+      applyTransform(true);
+    });
+
+    /* Telefon: 1 barmoq bilan surish + 2 barmoq bilan pinch-to-zoom */
+    var touchMode = "";
+    var tStartX = 0, tStartY = 0, pinchDist0 = 0, pinchScale0 = 1;
+
+    function getTouchDist(touches) {
+      var dx = touches[0].clientX - touches[1].clientX;
+      var dy = touches[0].clientY - touches[1].clientY;
+      return Math.hypot(dx, dy);
+    }
+
+    stage.addEventListener("touchstart", function (e) {
+      if (e.touches.length === 2) {
+        touchMode = "pinch";
+        pinchDist0 = getTouchDist(e.touches);
+        pinchScale0 = scale;
+      } else if (e.touches.length === 1) {
+        var now = Date.now();
+        if (now - lastClickTime < 280) {
+          scale = scale > 1 ? 1 : 2.2;
+          posX = 0; posY = 0;
+          applyTransform(true);
+          lastClickTime = 0;
+          return;
+        }
+        lastClickTime = now;
+        touchMode = "pan";
+        tStartX = e.touches[0].clientX - posX;
+        tStartY = e.touches[0].clientY - posY;
+      }
+    }, { passive: true });
+
+    stage.addEventListener("touchmove", function (e) {
+      if (touchMode === "pinch" && e.touches.length === 2) {
+        e.preventDefault();
+        var dist = getTouchDist(e.touches);
+        scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, +(pinchScale0 * (dist / pinchDist0)).toFixed(2)));
+        applyTransform(false);
+      } else if (touchMode === "pan" && e.touches.length === 1 && scale > 1) {
+        e.preventDefault();
+        posX = e.touches[0].clientX - tStartX;
+        posY = e.touches[0].clientY - tStartY;
+        applyTransform(false);
+      }
+    }, { passive: false });
+
+    stage.addEventListener("touchend", function (e) {
+      if (touchMode === "pan" && scale === 1 && e.changedTouches.length === 1) {
+        var dx = e.changedTouches[0].clientX - tStartX;
+        if (Math.abs(dx) > 55 && slides.length > 1) {
+          showSlide(dx < 0 ? idx + 1 : idx - 1);
+        }
+      }
+      if (e.touches.length === 0) touchMode = "";
+    }, { passive: true });
+
+    /* Klaviatura: Esc, +, -, strelkalar */
+    document.addEventListener("keydown", function (e) {
+      if (!modal.classList.contains("open")) return;
+      if (e.key === "Escape") closeZoom();
+      if (e.key === "ArrowLeft") showSlide(idx - 1);
+      if (e.key === "ArrowRight") showSlide(idx + 1);
+      if (e.key === "+" || e.key === "=") zoomBy(0.4);
+      if (e.key === "-") zoomBy(-0.4);
+    });
+  })();
