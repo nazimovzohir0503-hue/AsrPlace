@@ -21,7 +21,7 @@
 <body>
 <header class="top">
   <a class="logo" href="#top"><img src="images/logo.png" alt="" width="46" height="46"><span>Asr Plaza</span></a>
-<nav class="links" id="mnav">
+  <nav class="links" id="mnav">
     <a href="index.html#about" data-i18n="nav_about"></a>
     <a href="index.html#menu" data-i18n="nav_menu"></a>
     <a href="index.html#delivery" data-i18n="nav_delivery">Yetkazib berish</a>
@@ -61,25 +61,18 @@
       <li><b data-i18n="fa3_t"></b><span data-i18n="fa3_p"></span></li>
     </ul>
   </section>
-
+  <div class="asr-sec-divider" aria-hidden="true"><span>✦</span></div>
   <section class="sec menu" id="menu">
     <h2 data-i18n="menu_t"></h2>
     <div class="tabs" id="tabs" role="tablist"></div>
     <ul class="dishes" id="dishes"></ul>
   </section>
-<section class="sec gallery" id="gallery">
+
+  <section class="sec gallery" id="gallery">
     <div class="gal-header">
       <h2 class="gal-title">Restoran muhiti va galereya</h2>
       <p class="lead gal-lead">Fasad, asosiy zal, VIP burchaklar, ziyofat stollari va kechki atmosfera bir joyda.</p>
     </div>
-
-    <div class="gal-tabs" role="tablist" aria-label="Galereya bo‘limlari">
-      <button type="button" class="gal-tab active" data-gal-filter="all">Barchasi (10)</button>
-      <button type="button" class="gal-tab" data-gal-filter="hall">Zal va fasad</button>
-      <button type="button" class="gal-tab" data-gal-filter="vip">VIP va ziyofat</button>
-      <button type="button" class="gal-tab" data-gal-filter="mood">Atmosfera va sahna</button>
-    </div>
-
     <div class="gal-grid" id="galGrid">
       <figure class="gal-item gal-tall" data-cat="hall">
         <img src="images/gallery/01-fasad.jpg" alt="Asr Plaza restoranining kechki fasadi" loading="lazy">
@@ -136,6 +129,7 @@
       <a href="#book" class="btn btn-gold" id="galBookBtn">Shu muhitda stol band qilish</a>
     </div>
   </section>
+  <div class="asr-sec-divider" aria-hidden="true"><span>✦</span></div>
   <section class="sec visit" id="visit">
     <div class="info">
       <h2 data-i18n="visit_t"></h2>
@@ -146,20 +140,20 @@
 
   <section class="sec book" id="book">
     <h2 data-i18n="book_t"></h2>
-      <form id="form" novalidate>
-  <label><span data-i18n="f_name"></span><input name="name" required autocomplete="name"></label>
-  <label><span data-i18n="f_phone"></span><input name="phone" type="tel" required autocomplete="tel" placeholder="+998"></label>
-  <label><span data-i18n="f_date"></span><input name="date" type="datetime-local" required></label>
-  <label><span data-i18n="f_guests"></span><input name="guests" type="number" min="1" max="100" value="2" required></label>
-  <div class="hp" aria-hidden="true"><input name="company_website" tabindex="-1" autocomplete="off"></div>
-  <button class="btn btn-red" type="submit" data-i18n="f_send"></button>
-  <p class="note" id="formNote" role="status"></p>
-</form>
-<div class="to-top-wrapper">
-  <button type="button" class="static-top-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Tepaga chiqish">
-    ▲
-  </button>
-</div>
+    <form id="form" novalidate>
+      <label><span data-i18n="f_name"></span><input name="name" required autocomplete="name"></label>
+      <label><span data-i18n="f_phone"></span><input name="phone" type="tel" required autocomplete="tel" placeholder="+998"></label>
+      <label><span data-i18n="f_date"></span><input name="date" type="datetime-local" required></label>
+      <label><span data-i18n="f_guests"></span><input name="guests" type="number" min="1" max="100" value="2" required></label>
+      <div class="hp" aria-hidden="true"><input name="company_website" tabindex="-1" autocomplete="off"></div>
+      <button class="btn btn-red" type="submit" data-i18n="f_send"></button>
+      <p class="note" id="formNote" role="status"></p>
+    </form>
+    <div class="to-top-wrapper">
+      <button type="button" class="static-top-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Tepaga chiqish">
+        ▲
+      </button>
+    </div>
   </section>
 </main>
 
@@ -168,6 +162,7 @@
   <span id="footContact"></span>
 </footer>
 <button id="scrollTopBtn" class="scroll-top-btn" title="Tepaga chiqish" aria-label="Tepaga chiqish">&#8593;</button>
+
 <script src="js/data.js"></script>
 <script src="js/main.js"></script>
 <script src="js/nav.js"></script>
@@ -175,36 +170,14 @@
 <script src="js/booking-form.js"></script>
 <script src="js/delivery.js"></script>
 <script src="js/mobile-bar.js"></script>
-<div class="gal-lightbox" id="galLightbox" aria-hidden="true">
-  <button type="button" class="gal-lb-close" id="galLbClose" aria-label="Yopish">&times;</button>
-  <button type="button" class="gal-lb-btn gal-lb-prev" id="galLbPrev" aria-label="Oldingi">&#10094;</button>
-  <div class="gal-lb-stage">
-    <img id="galLbImg" src="" alt="">
-    <div class="gal-lb-meta">
-      <span id="galLbCaption"></span>
-      <span id="galLbCount"></span>
-    </div>
-  </div>
-  <button type="button" class="gal-lb-btn gal-lb-next" id="galLbNext" aria-label="Keyingi">&#10095;</button>
-</div>
+<script src="js/interior-zoom.js"></script>
 
 <script>
   (function () {
     var tabs = Array.prototype.slice.call(document.querySelectorAll(".gal-tab"));
     var items = Array.prototype.slice.call(document.querySelectorAll("#galGrid .gal-item"));
-    var lb = document.getElementById("galLightbox");
-    var lbImg = document.getElementById("galLbImg");
-    var lbCap = document.getElementById("galLbCaption");
-    var lbCnt = document.getElementById("galLbCount");
-    var btnClose = document.getElementById("galLbClose");
-    var btnPrev = document.getElementById("galLbPrev");
-    var btnNext = document.getElementById("galLbNext");
     var bookBtn = document.getElementById("galBookBtn");
 
-    var visibleList = items.slice();
-    var curIdx = 0;
-
-    /* Agar biror rasm nomi xato bo'lsa, kartani buzib ko'rsatmaslik */
     items.forEach(function (card) {
       var img = card.querySelector("img");
       if (!img) return;
@@ -213,93 +186,18 @@
       });
     });
 
-    /* Filtr tugmalari */
     tabs.forEach(function (tab) {
       tab.addEventListener("click", function () {
         var filter = tab.getAttribute("data-gal-filter");
         tabs.forEach(function (t) { t.classList.remove("active"); });
         tab.classList.add("active");
 
-        visibleList = [];
         items.forEach(function (el) {
           var match = (filter === "all") || (el.getAttribute("data-cat") === filter);
           el.classList.toggle("is-hidden", !match);
-          if (match) visibleList.push(el);
         });
       });
     });
-
-    function openLb(idx) {
-      if (!visibleList.length || !lb || !lbImg) return;
-      curIdx = ((idx % visibleList.length) + visibleList.length) % visibleList.length;
-      var card = visibleList[curIdx];
-      var img = card.querySelector("img");
-      var title = card.querySelector("figcaption b");
-      if (!img || card.classList.contains("is-broken")) return;
-
-      lbImg.src = img.currentSrc || img.src;
-      lbImg.alt = img.alt || "";
-      if (lbCap) lbCap.textContent = title ? title.textContent : (img.alt || "");
-      if (lbCnt) lbCnt.textContent = (curIdx + 1) + " / " + visibleList.length;
-
-      lb.classList.add("open");
-      lb.setAttribute("aria-hidden", "false");
-      document.body.style.overflow = "hidden";
-    }
-
-    function closeLb() {
-      if (!lb) return;
-      lb.classList.remove("open");
-      lb.setAttribute("aria-hidden", "true");
-      document.body.style.overflow = "";
-    }
-
-    items.forEach(function (el) {
-      el.addEventListener("click", function () {
-        var pos = visibleList.indexOf(el);
-        openLb(pos >= 0 ? pos : 0);
-      });
-    });
-
-    if (btnClose) btnClose.addEventListener("click", closeLb);
-    if (lb) {
-      lb.addEventListener("click", function (e) {
-        if (e.target === lb) closeLb();
-      });
-    }
-    if (btnPrev) {
-      btnPrev.addEventListener("click", function (e) {
-        e.stopPropagation();
-        openLb(curIdx - 1);
-      });
-    }
-    if (btnNext) {
-      btnNext.addEventListener("click", function (e) {
-        e.stopPropagation();
-        openLb(curIdx + 1);
-      });
-    }
-
-    document.addEventListener("keydown", function (e) {
-      if (!lb || !lb.classList.contains("open")) return;
-      if (e.key === "Escape") closeLb();
-      if (e.key === "ArrowLeft") openLb(curIdx - 1);
-      if (e.key === "ArrowRight") openLb(curIdx + 1);
-    });
-
-    var touchStartX = 0;
-    if (lb) {
-      lb.addEventListener("touchstart", function (e) {
-        touchStartX = e.changedTouches[0].screenX;
-      }, { passive: true });
-
-      lb.addEventListener("touchend", function (e) {
-        var dx = e.changedTouches[0].screenX - touchStartX;
-        if (Math.abs(dx) > 45) {
-          openLb(dx < 0 ? curIdx + 1 : curIdx - 1);
-        }
-      }, { passive: true });
-    }
 
     if (bookBtn) {
       bookBtn.addEventListener("click", function () {
@@ -311,6 +209,7 @@
     }
   })();
 </script>
+
 <script>
 (function () {
   "use strict";
@@ -484,6 +383,7 @@
   }, true);
 })();
 </script>
+
 <script>
 (function () {
   "use strict";
@@ -599,17 +499,6 @@
       if (sEl) sEl.textContent = dict.items[code].s;
       if (img) img.alt = dict.items[code].alt;
     });
-
-    var lb = document.getElementById("galLightbox");
-    var lbImg = document.getElementById("galLbImg");
-    var lbCap = document.getElementById("galLbCaption");
-    if (lb && lb.classList.contains("open") && lbImg && lbCap) {
-      var curSrc = lbImg.getAttribute("src") || "";
-      var cm = curSrc.match(/(0[1-9]|10)-/);
-      if (cm && dict.items[cm[1]]) {
-        lbCap.textContent = dict.items[cm[1]].b;
-      }
-    }
   }
 
   document.addEventListener("click", function (e) {

@@ -254,15 +254,19 @@ if (hGrid && window.HOTEL_ROOMS) {
     var pages = M.pages[cat].slice(1);
     var cur = 0;
 
-    if (tb) {
+if (tb) {
+      var backLabel = lang === "ru" ? "← Назад" : lang === "en" ? "← Back" : "← Ortga";
       tb.innerHTML =
-        '<nav class="brd">' +
-        '<a class="brd-link" href="#top">' + t("nav_home") + '</a>' +
-        '<span class="brd-sep">›</span>' +
-        '<button class="brd-home" data-cat="">' + t("menu_t") + '</button>' +
-        '<span class="brd-sep">›</span>' +
-        '<span class="brd-cur">' + t("c_" + cat) + '</span>' +
-        '</nav>';
+        '<div class="brd-row" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;width:100%;">' +
+          '<button type="button" class="brd-back" data-cat="" style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:999px;border:none;background:linear-gradient(135deg,#d6b37c,#b88e4f);color:#0f1a2c;font-family:inherit;font-weight:800;font-size:0.96rem;letter-spacing:0.02em;cursor:pointer;box-shadow:0 6px 18px rgba(184,142,79,0.32);">' + backLabel + '</button>' +
+          '<nav class="brd">' +
+            '<a class="brd-link" href="#top">' + t("nav_home") + '</a>' +
+            '<span class="brd-sep">›</span>' +
+            '<button class="brd-home" data-cat="">' + t("menu_t") + '</button>' +
+            '<span class="brd-sep">›</span>' +
+            '<span class="brd-cur">' + t("c_" + cat) + '</span>' +
+          '</nav>' +
+        '</div>';
     }
 
     ul.className = "dishes menu-slider-wrap";
@@ -312,6 +316,16 @@ if (hGrid && window.HOTEL_ROOMS) {
 
   /* ===== CLICK HANDLER ===== */
   document.addEventListener("click", function (e) {
+    var homeBrd = e.target.closest(".brd-link");
+    if (homeBrd) {
+      e.preventDefault();
+      cat = "";
+      query = "";
+      if ($("srch")) $("srch").value = "";
+      renderMenu();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     var l = e.target.closest("[data-lang]");
     if (l) { lang = l.dataset.lang; try { localStorage.setItem("lang", lang); } catch (x) {} render(); return; }
     var c = e.target.closest("[data-cat]");

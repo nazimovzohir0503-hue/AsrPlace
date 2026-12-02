@@ -80,15 +80,13 @@
 
 .gal-item:hover {
   transform: translateY(-3px);
-  border-color: rgba(201, 162, 104, 0.65);
+  border-color: rgba(201, 162, 104, 0.7);
 }
 
-/* Tik (9:16) rasmlar baland katakda */
 .gal-item.gal-tall {
   grid-row: span 2;
 }
 
-/* Yotiq (16:9) asosiy zal rasmlari keng katakda */
 .gal-item.gal-wide {
   grid-column: span 2;
 }
@@ -106,7 +104,6 @@
   transform: scale(1.04);
 }
 
-/* Rasm xato nomlansa yoki yuklanmasa ko'rinadigan chiroyli holat */
 .gal-item.is-broken::before {
   content: "Rasm yuklanmadi";
   position: absolute;
@@ -119,7 +116,6 @@
   background: #131e31;
 }
 
-/* Pastki shisha (glass/gradient) izoh */
 .gal-item figcaption {
   position: absolute;
   inset: auto 0 0 0;
@@ -150,35 +146,26 @@
   color: rgba(255, 255, 255, 0.82);
 }
 
-/* Filtrlanganda bo'sh katak qolmasligi uchun */
 .gal-item.is-hidden {
   display: none;
 }
 
-/* Pastki CTA tugma */
 .gal-cta {
   text-align: center;
   margin-top: 2.25rem;
 }
 
-/* =========================================================
-   PLANSHEt (769px - 1050px)
-   ========================================================= */
 @media (max-width: 1050px) and (min-width: 769px) {
   .gal-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-auto-rows: 205px;
   }
-
   .gal-item.gal-wide {
     grid-column: span 2;
     grid-row: span 1;
   }
 }
 
-/* =========================================================
-   TELEFON (768px va undan kichik): Gorizontal suriladigan lenta
-   ========================================================= */
 @media (max-width: 768px) {
   .sec.gallery {
     padding: 3rem 1rem;
@@ -192,7 +179,7 @@
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
     gap: 12px;
-    padding-bottom: 10px;
+    padding-bottom: 6px;
     scrollbar-width: none;
   }
 
@@ -200,6 +187,7 @@
     display: none;
   }
 
+  /* 82% kenglik — yonda keyingi rasmning bir qismi tabiiy ko'rinib turadi */
   .gal-item,
   .gal-item.gal-tall,
   .gal-item.gal-wide {
@@ -211,109 +199,209 @@
 }
 
 /* =========================================================
-   LIGHTBOX (To'liq ekranda ko'rish oynasi)
+   FULLSCREEN TOZA RASM VA TA'RIF OYNASI (Pozitsiyani buzmaydi)
    ========================================================= */
-.gal-lightbox {
-  display: none;
+.asr-gal-viewer {
   position: fixed;
   inset: 0;
-  z-index: 99999;
-  background: rgba(8, 13, 23, 0.95);
-  backdrop-filter: blur(10px);
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-
-.gal-lightbox.open {
-  display: flex;
-}
-
-.gal-lb-stage {
-  max-width: 960px;
-  width: 100%;
+  z-index: 2147483640;
+  background: rgba(7, 11, 19, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   display: flex;
   flex-direction: column;
-  align-items: center;
+  justify-content: space-between;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.24s ease, visibility 0.24s ease;
+  user-select: none;
+  touch-action: pan-y;
 }
 
-.gal-lb-stage img {
-  max-width: 100%;
-  max-height: 75vh;
-  border-radius: 14px;
-  object-fit: contain;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+.asr-gal-viewer.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
-.gal-lb-meta {
-  width: 100%;
-  max-width: 760px;
-  margin-top: 12px;
+.agv-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  color: var(--gold, #c9a268);
-  font-weight: 600;
-  font-size: 0.92rem;
+  padding: 12px 18px;
+  z-index: 4;
 }
 
-.gal-lb-btn,
-.gal-lb-close {
-  position: fixed;
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-  border: 1px solid rgba(201, 162, 104, 0.5);
+.agv-count {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #c9a268;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(201, 162, 104, 0.32);
+  padding: 5px 13px;
+  border-radius: 999px;
+}
+
+.agv-close {
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
+  border: 1px solid rgba(201, 162, 104, 0.55);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 1.4rem;
+  line-height: 1;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition: all 0.2s ease;
 }
 
-.gal-lb-btn:hover,
-.gal-lb-close:hover {
-  background: var(--gold, #c9a268);
+.agv-close:hover {
+  background: #c9a268;
   color: #0b1320;
 }
 
-.gal-lb-close {
-  top: 18px;
-  right: 18px;
-  width: 44px;
-  height: 44px;
-  font-size: 1.5rem;
+.agv-stage {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 56px;
+  position: relative;
 }
 
-.gal-lb-btn {
+.agv-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.7);
+  transition: opacity 0.2s ease, transform 0.25s ease;
+}
+
+.agv-stage img.is-fading {
+  opacity: 0.15;
+  transform: scale(0.98);
+}
+
+.agv-nav {
+  position: fixed;
   top: 50%;
   transform: translateY(-50%);
-  width: 46px;
-  height: 46px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 162, 104, 0.5);
+  background: rgba(12, 19, 33, 0.78);
+  color: #ffffff;
   font-size: 1.15rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  transition: all 0.2s ease;
 }
 
-.gal-lb-prev {
-  left: 16px;
+.agv-nav:hover {
+  background: #c9a268;
+  color: #0b1320;
 }
 
-.gal-lb-next {
-  right: 16px;
+.agv-prev { left: 12px; }
+.agv-next { right: 12px; }
+
+.agv-caption {
+  text-align: center;
+  padding: 12px 20px 18px;
+  background: linear-gradient(to top, rgba(7, 11, 19, 0.95) 60%, transparent 100%);
+  z-index: 4;
 }
 
-@media (max-width: 600px) {
-  .gal-lb-btn {
-    width: 38px;
-    height: 38px;
+.agv-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #c9a268;
+  margin: 0 0 3px;
+}
+
+.agv-desc {
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.85);
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+@media (max-width: 640px) {
+  .agv-stage {
+    padding: 4px 12px;
+  }
+  .agv-nav {
+    width: 36px;
+    height: 36px;
     font-size: 1rem;
+    background: rgba(12, 19, 33, 0.65);
   }
+  .agv-prev { left: 8px; }
+  .agv-next { right: 8px; }
+  .agv-title { font-size: 1rem; }
+  .agv-desc { font-size: 0.82rem; }
+}
+/* Galereya va "Bizga keling" bo'limi orasidagi oltin ajratuvchi */
+.asr-sec-divider {
+  max-width: 680px;
+  margin: 0.25rem auto 2.5rem;
+  padding: 0 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
 
-  .gal-lb-prev {
-    left: 8px;
-  }
+.asr-sec-divider::before,
+.asr-sec-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+}
 
-  .gal-lb-next {
-    right: 8px;
+.asr-sec-divider::before {
+  background: linear-gradient(90deg, transparent, rgba(201, 162, 104, 0.8));
+}
+
+.asr-sec-divider::after {
+  background: linear-gradient(270deg, transparent, rgba(201, 162, 104, 0.8));
+}
+
+.asr-sec-divider span {
+  color: var(--gold, #b89753);
+  font-size: 0.95rem;
+  line-height: 1;
+  text-shadow: 0 0 10px rgba(201, 162, 104, 0.35);
+}
+
+@media (max-width: 768px) {
+  .asr-sec-divider {
+    margin: 0 auto 1.75rem;
   }
 }
+
+
+
+
+
+
+
+
+
+
