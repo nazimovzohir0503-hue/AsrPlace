@@ -547,3 +547,81 @@ body.menu-open .ms-btn,
   opacity: 0 !important;
   pointer-events: none !important;
 }
+/* =========================================================
+   KOMPYUTER (DESKTOP) UCHUN MENYU VA NAVIGATSIYA TARTIBI
+   ========================================================= */
+@media (min-width: 900px) {
+  #menu.sec.menu {
+    max-width: 1240px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 2rem;
+    padding-right: 2rem;
+    box-sizing: border-box;
+  }
+
+  #menu .sec-t,
+  #menu h2 {
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* "← Ortga" va "Bosh sahifa > Menyu > Milliy" bir qatorda chiroyli turishi uchun */
+  #menu #tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1240px;
+    margin: 0 auto 1.5rem;
+  }
+
+  #menu .brd-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 16px !important;
+    width: 100% !important;
+  }
+
+  #menu .brd-back {
+    width: auto !important;
+    max-width: fit-content !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+
+  #menu .brd {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+
+  #menu .brd-home,
+  #menu .brd-link,
+  #menu .brd-cur {
+    display: inline !important;
+    width: auto !important;
+    margin: 0 !important;
+  }
+
+  /* Umumiy menyudagi 14 ta kategoriya kartochkalari (5 ustunli simmetrik panjara) */
+  #menu #grid:not(:has(.pg-wrap)):not(:has(.menu-viewer)) {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 20px !important;
+    width: 100% !important;
+    max-width: 1240px !important;
+    margin: 1.5rem auto 0 !important;
+  }
+
+  #menu #grid:not(:has(.pg-wrap)):not(:has(.menu-viewer)) > [data-cat] {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+}
